@@ -1,0 +1,267 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "agent300.analysis.v1"
+    },
+    "analyzer_version": {
+      "const": "agent300.tool-analysis.v1"
+    },
+    "trace_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "source_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "run_status": {
+      "enum": [
+        "completed",
+        "failed",
+        "cancelled",
+        "unknown"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_applicable",
+            "insufficient",
+            "partial",
+            "complete"
+          ]
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "comparable_argument_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_argument_span_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "uniqueItems": true
+        },
+        "incomplete_span_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "uniqueItems": true
+        },
+        "unresolved_scope_span_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "status",
+        "tool_calls",
+        "comparable_argument_calls",
+        "missing_argument_span_ids",
+        "incomplete_span_ids",
+        "unresolved_scope_span_ids"
+      ],
+      "additionalProperties": false
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "category": {
+            "enum": [
+              "repeated_calls",
+              "repeated_failures",
+              "possible_retry",
+              "concurrent_repeat",
+              "expected_polling",
+              "expected_repeat",
+              "potentially_redundant",
+              "changing_results"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "tool_name": {
+            "type": "string"
+          },
+          "span_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            },
+            "uniqueItems": true
+          },
+          "policy": {
+            "enum": [
+              "unspecified",
+              "polling",
+              "repeat_expected",
+              "retry_expected"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "call_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "recorded_errors": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "result_comparison": {
+                "enum": [
+                  "identical",
+                  "different",
+                  "unavailable"
+                ]
+              },
+              "timing_complete": {
+                "type": "boolean"
+              },
+              "overlapping": {
+                "type": "boolean"
+              },
+              "summed_tool_duration_ms": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "call_count",
+              "recorded_errors",
+              "result_comparison",
+              "timing_complete",
+              "overlapping",
+              "summed_tool_duration_ms"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "severity",
+          "title",
+          "description",
+          "tool_name",
+          "span_ids",
+          "policy",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "failure_summary": {
+      "type": "object",
+      "properties": {
+        "failed_tool_span_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "uniqueItems": true
+        },
+        "failed_model_span_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "uniqueItems": true
+        },
+        "recovery_candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "failed_span_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              "later_span_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              "later_outcome": {
+                "enum": [
+                  "recorded_error",
+                  "no_recorded_error"
+                ]
+              }
+            },
+            "required": [
+              "failed_span_id",
+              "later_span_id",
+              "later_outcome"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "failed_tool_span_ids",
+        "failed_model_span_ids",
+        "recovery_candidates"
+      ],
+      "additionalProperties": false
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "analyzer_version",
+    "trace_id",
+    "source_sha256",
+    "run_status",
+    "coverage",
+    "findings",
+    "failure_summary",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent300 evidence-backed tool analysis v1; not a quality score"
+}

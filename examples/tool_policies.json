@@ -1,0 +1,6 @@
+{
+  "tools": {
+    "check_job_status": {"repeat_behavior": "polling"},
+    "verify_inventory": {"repeat_behavior": "repeat_expected"}
+  }
+}

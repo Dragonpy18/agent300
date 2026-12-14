@@ -1,0 +1,7 @@
+include README.md LICENSE SECURITY.md CONTRIBUTING.md pyproject.toml requirements*.txt
+include .env.example .gitignore package.json package-lock.json
+recursive-include docs *.md
+recursive-include schemas *.json
+recursive-include scripts *.py
+recursive-include tests *.py *.cjs *.json *.jsonl *.md LICENSE
+recursive-exclude * __pycache__ *.pyc .DS_Store

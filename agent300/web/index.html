@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent300 · Execution workspace</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/navigation.js" defer></script>
+    <script src="/review_display.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/"
+        ><span class="brand-icon">a₃</span
+        ><span>agent300<small>EXECUTION WORKSPACE</small></span></a
+      >
+      <label class="side-heading" for="project-filter">PROJECT</label
+      ><select id="project-filter">
+        <option value="">All projects</option>
+      </select>
+      <label class="side-heading" for="source-filter">SOURCE</label
+      ><select id="source-filter">
+        <option value="all">All executions</option>
+        <option value="captures">Recorded executions</option>
+        <option value="examples">Sample executions</option>
+      </select>
+      <div class="side-heading runs-heading">
+        <span>TASKS</span
+        ><button
+          id="refresh"
+          class="icon-button"
+          title="Reload runs and analysis"
+          aria-label="Reload runs and analysis"
+        >
+          ↻
+        </button>
+      </div>
+      <button id="all-tasks" class="task-button active">
+        <strong>All tasks</strong><small id="all-task-count"></small>
+      </button>
+      <div id="task-groups" class="task-list" aria-label="Task groups"></div>
+      <div class="side-footer">
+        <span class="local-dot"></span> Local workspace · read only
+        <p>No paid API calls from this viewer.</p>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div>
+          <span class="breadcrumb">Workspace / </span
+          ><span id="breadcrumb-task">All tasks</span>
+        </div>
+        <span class="prototype">LOCAL PROTOTYPE</span>
+      </header>
+      <div class="page-head">
+        <div class="eyebrow">INSPECT · INVESTIGATE</div>
+        <h1 id="task-title">All tasks</h1>
+        <p id="task-description">
+          Select an execution, follow its actions, and inspect the recorded
+          evidence.
+        </p>
+      </div>
+      <div id="notice" role="status" class="notice" hidden></div>
+      <details id="runs-panel" class="runs-panel" open>
+        <summary class="execution-picker-title">
+          Choose an execution <span id="picker-summary">Saved local runs</span>
+        </summary>
+        <div class="picker-content">
+          <div class="panel-heading">
+            <div>
+              <h3>Executions <span id="run-list-count"></span></h3>
+              <p id="scope-note"></p>
+            </div>
+            <button id="clear-filters" class="secondary-button">
+              Reset run filters
+            </button>
+          </div>
+          <div class="run-filters">
+            <label
+              >Search<input
+                id="search"
+                type="search"
+                placeholder="Task ID, instance, agent, or run…"
+            /></label>
+            <label
+              >Task occurrence<select id="instance-filter" disabled>
+                <option value="">Select a task first</option>
+              </select></label
+            >
+            <label
+              >Execution<select id="filter">
+                <option value="all">All outcomes</option>
+                <option value="completed">Completed</option>
+                <option value="failed">Failed</option>
+                <option value="unknown">Unknown</option>
+                <option value="cancelled">Cancelled</option>
+              </select></label
+            >
+            <label
+              >Behavior<select id="review-filter">
+                <option value="all">All results</option>
+                <option value="review">Needs review</option>
+                <option value="observations">Observations only</option>
+                <option value="insufficient">Insufficient data</option>
+              </select></label
+            >
+          </div>
+          <div class="run-table-wrap">
+            <table class="run-table">
+              <thead>
+                <tr>
+                  <th>Agent / execution</th>
+                  <th>Started</th>
+                  <th>Execution</th>
+                  <th>Behavior</th>
+                </tr>
+              </thead>
+              <tbody id="runs"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+      <div id="load-state" class="empty" role="status">Loading saved runs…</div>
+      <section id="workspace" hidden>
+        <section class="run-header">
+          <div>
+            <div class="eyebrow">
+              SELECTED RUN · <span id="run-date"></span>
+            </div>
+            <h2 id="run-title"></h2>
+            <div class="run-subtitle">
+              <span id="status"></span><span id="model"></span
+              ><code id="short-id"></code>
+            </div>
+            <div id="run-identity" class="run-identity"></div>
+          </div>
+          <div class="run-actions">
+            <a
+              class="secondary-button back-to-runs"
+              href="#runs-panel"
+              id="change-execution"
+              >Change execution</a
+            ><label class="content-toggle"
+              ><input type="checkbox" id="content" /> Show recorded
+              content<small>Inputs, results, and error details</small></label
+            >
+          </div>
+        </section>
+        <div id="demo-label" class="demo-label" hidden></div>
+        <details class="run-provenance">
+          <summary>Run provenance &amp; scope</summary>
+          <div id="run-verdict" class="run-verdict"></div>
+        </details>
+        <div class="metrics">
+          <div>
+            <span>RUN DURATION</span><strong id="duration">—</strong
+            ><small>Elapsed wall time</small>
+          </div>
+          <div>
+            <span>MODEL CALLS</span><strong id="model-calls">—</strong
+            ><small id="model-subtitle">Captured model spans</small>
+          </div>
+          <div>
+            <span>TOOL CALLS</span><strong id="tool-calls">—</strong
+            ><small>Observed executions</small>
+          </div>
+          <div>
+            <span>TOTAL TOKENS</span><strong id="tokens">—</strong
+            ><small id="token-subtitle">Model spans only</small>
+          </div>
+        </div>
+        <div id="issue-strip" class="issue-strip" hidden></div>
+        <nav class="section-nav" aria-label="Execution sections">
+          <a href="#execution-inspector">Sequence &amp; action details</a
+          ><a href="#analysis-section">Analysis</a
+          ><a href="#comparison-body">Compare runs</a>
+        </nav>
+        <div class="explorer" id="execution-inspector">
+          <section class="trace-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Execution sequence</h3>
+                <p>Recorded model and tool calls, in time order.</p>
+              </div>
+              <div class="sequence-options">
+                <span class="tiny" id="span-count"></span
+                ><label
+                  ><input type="checkbox" id="framework" /> SDK spans</label
+                >
+              </div>
+            </div>
+            <div class="trace-columns">
+              <span>OPERATION / HIERARCHY</span><span>RELATIVE TIMING</span
+              ><span>DURATION</span>
+            </div>
+            <div id="tree" class="tree"></div>
+            <div class="legend">
+              <span><i class="agent"></i>Agent</span
+              ><span><i class="model"></i>Model</span
+              ><span><i class="tool"></i>Tool</span
+              ><span><i class="framework"></i>Framework</span>
+            </div>
+          </section>
+          <aside class="details">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">RECORDED ACTION</div>
+                <h3 id="step-title">Select an action</h3>
+              </div>
+              <span id="step-kind" class="tiny"></span>
+            </div>
+            <div id="details-body"></div>
+          </aside>
+        </div>
+        <div id="analysis-section" class="analysis-section">
+          <div class="section-heading">
+            <h2>Analysis</h2>
+            <p>
+              Recorded failures, rule-based flags, and saved evaluator
+              judgments.
+            </p>
+          </div>
+          <div class="review-grid" aria-label="Run analysis">
+            <section class="analysis-panel review-card">
+              <div class="panel-heading">
+                <div>
+                  <h3>Execution behavior</h3>
+                  <p>Tool repetition and recorded failures</p>
+                </div>
+                <span class="method-tag">RULES</span>
+              </div>
+              <div id="analysis-body" aria-live="polite"></div>
+              <span id="analysis-coverage" hidden></span>
+            </section>
+            <section class="analysis-panel review-card">
+              <div class="panel-heading">
+                <div>
+                  <h3>Answer grounding</h3>
+                  <p>
+                    How much of the answer is supported by captured sources?
+                  </p>
+                </div>
+                <span class="method-tag">LLM JUDGE</span>
+              </div>
+              <div id="groundedness-body" aria-live="polite"></div>
+            </section>
+          </div>
+          <section class="analysis-panel comparison-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Compared with matching runs</h3>
+                <p>Compare recorded executions of the same workload.</p>
+              </div>
+            </div>
+            <div id="comparison-body" aria-live="polite"></div>
+          </section>
+        </div>
+        <section class="run-content">
+          <div class="panel-heading">
+            <div>
+              <h3>Run context</h3>
+              <p>Execution outcome is separate from answer quality.</p>
+            </div>
+            <span class="tiny">CAPTURED CONTEXT</span>
+          </div>
+          <div id="context-body"></div>
+        </section>
+      </section>
+      <footer class="page-footer">
+        agent300 / local trace exploration
+        <span>Local prototype · Recorded evidence, not internal reasoning</span>
+      </footer>
+    </main>
+  </body>
+</html>

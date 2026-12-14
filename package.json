@@ -1,0 +1,10 @@
+{
+  "name": "agent300-dev-tools",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.cjs",
+    "format": "prettier --write agent300/web tests/*.cjs",
+    "format:check": "prettier --check agent300/web tests/*.cjs"
+  },
+  "devDependencies": {"prettier": "3.7.4"}
+}

@@ -1,0 +1,5 @@
+[
+ {"id":"cedar-borrowing","title":"Cedar Library borrowing guide","text":"Fictional demo policy: Cedar Library members may borrow up to three books at a time. Each loan lasts fourteen days. This guide does not describe staffing or opening hours.","topics":["library","borrow","borrowing","book","books","loan","loans","member","members","staff","employees","staffing"]},
+ {"id":"cedar-hours-a","title":"Cedar Library hours notice A","text":"Fictional demo notice for Monday 16 November 2026: Cedar Library opens at 09:00. This notice has no publication timestamp or priority designation.","topics":["library","hours","open","opens","opening","monday","time"]},
+ {"id":"cedar-hours-b","title":"Cedar Library hours notice B","text":"Fictional demo notice for Monday 16 November 2026: Cedar Library opens at 10:00. This notice has no publication timestamp or priority designation.","topics":["library","hours","open","opens","opening","monday","time"]}
+]
