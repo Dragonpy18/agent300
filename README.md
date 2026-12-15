@@ -2,6 +2,10 @@
 
 **Inspect what an AI agent did, then investigate potential problems using recorded evidence.**
 
+![Agent300 showing an execution sequence, recorded tool failure, and selected-action details](docs/images/execution_example.png)
+
+*Inspect model and tool calls, recorded failures, and action details in the local execution workspace.*
+
 Agent300 is a locally runnable observability prototype for individual developers.
 It captures agent executions, presents model and tool calls as an inspectable
 sequence, and connects behavioral findings to the actions that support them.

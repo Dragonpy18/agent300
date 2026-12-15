@@ -5,6 +5,7 @@ conservative source-tree fallback. This complements, not replaces, human review.
 Never prints matching content or key values. Does not scan Git history.
 """
 
+import hashlib
 import os
 import re
 import subprocess
@@ -28,6 +29,11 @@ LOCAL_DIRS = {
 }
 GENERATED = {".DS_Store", ".coverage"}
 DEMO_KEYS = {"sk-proj-abcdefghijklmnop"}  # Explicit dummy used by the redaction test.
+# Exact hashes of visually reviewed public documentation assets. Replacing an
+# image requires another review; arbitrary binary files remain flagged.
+REVIEWED_IMAGES = {
+    "docs/images/execution_example.png": "6f644fe4b3be0ead47ed16b30ba4652a17ff8424a9cfec86380db2e1e67bed09",
+}
 PATTERNS = {
     "credential-shaped token": re.compile(
         r"sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16}"
@@ -85,6 +91,10 @@ def main():
         try:
             text = absolute.read_text(encoding="utf-8")
         except (UnicodeDecodeError, OSError):
+            expected = REVIEWED_IMAGES.get(path.as_posix())
+            if expected and absolute.is_file():
+                if hashlib.sha256(absolute.read_bytes()).hexdigest() == expected:
+                    continue
             findings.append((path, "non-text or unreadable file requires manual review"))
             continue
         if any(len(secret) >= 8 and secret in text for secret in known):
